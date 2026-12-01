@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getActiveRubric } from "@/lib/scoring-service";
+import { BONUSES, RUBRIC_ENGINE_VERSION, RUBRIC_POLICY_VERSION } from "@/lib/rubric";
+
+export const metadata: Metadata = { title: "How scoring works" };
+
+export default async function TransparencyPage() {
+  const rubric = await getActiveRubric();
+  return (
+    <div className="container-page max-w-4xl py-10 md:py-14">
+      <p className="eyebrow mb-2">Transparency</p><h1 className="text-4xl font-bold tracking-tight">A score you can inspect.</h1><p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#645a6d]">Rubric v{rubric.version.version}, engine {RUBRIC_ENGINE_VERSION}, policy effective {RUBRIC_POLICY_VERSION}. Every item shows its points, level, rationale, and evidence references. Scores are private by default. They never trigger suspension, removal, public shaming, or an automatic down-rank.</p>
+      <div className="mt-6 grid gap-3 sm:grid-cols-3"><div className="card p-4"><p className="text-2xl font-bold">{rubric.version.baseMax}</p><p className="text-xs text-[#645a6d]">base points</p></div><div className="card p-4"><p className="text-2xl font-bold">+{rubric.version.bonusMax}</p><p className="text-xs text-[#645a6d]">bonus maximum</p></div><div className="card p-4"><p className="text-2xl font-bold">v{rubric.version.version}</p><p className="text-xs text-[#645a6d]">locked rubric</p></div></div>
+      <h2 className="mt-10 text-2xl font-bold">The nine criteria</h2><p className="mt-1 text-sm text-[#645a6d]">Weights sum to 100. A level (0–4) maps to 0/40/60/80/100% of the criterion. Originality and verified difficulty require a human attestation; they are never guessed by AI.</p>
+      <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table"><table className="w-full min-w-[620px] border-collapse text-sm"><thead><tr className="border-b border-[#cbbccb] text-left"><th className="py-2 pr-3">Criterion</th><th className="py-2 pr-3">Weight</th><th className="py-2">What earns the top level</th></tr></thead><tbody className="[&_td]:border-b [&_td]:border-[#e2d5e2] [&_td]:py-2.5 [&_td]:pr-3 [&_td]:align-top">{rubric.criteria.map((item) => <tr key={item.code}><td className="font-semibold">{item.title}{item.attestationRequired ? <span className="ml-1 pill">human</span> : null}</td><td>{item.maxPoints}</td><td className="text-xs leading-relaxed text-[#645a6d]">{item.description}</td></tr>)}</tbody></table></div>
+      <h2 className="mt-10 text-2xl font-bold">Bonus, capped at 10</h2><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#645a6d]">{BONUSES.map((item) => <li key={item.code}><strong className="text-[#2e2535]">{item.title} (+{item.maxPoints}).</strong> Requires evidence a reviewer can verify.</li>)}</ul>
+      <h2 className="mt-10 text-2xl font-bold">What the engine does not do</h2><ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-[#645a6d]"><li>It does not count commits or lines of code. GitHub evidence is capped at 10 base points and used as supporting context.</li><li>It does not infer originality or difficulty from prose. Those require a named reviewer and a rationale.</li><li>It does not suspend, remove, publicly rank, or down-rank a student. No such automation exists.</li><li>It does not approve a build for the network. Submission is the default; review is an exception.</li><li>It does not read private reviewer evidence unless a support, appeal, or moderation case is open; each view is audited.</li></ul>
+      <h2 className="mt-10 text-2xl font-bold">Corrections and appeals</h2><p className="mt-2 text-sm leading-relaxed text-[#645a6d]">A builder can ask for a human review from the build page. Corrections of ±10 points need <code>score.correct</code>; larger or frequent corrections need a second person with <code>score.correct.approve</code>. Every adjustment is a new immutable event in a hash-chained audit. The original score is never silently overwritten.</p>
+      <div className="mt-6 flex flex-wrap gap-3"><Link href="/support/new" className="text-sm font-semibold text-[#7c5c9e] underline">Ask for a review</Link><Link href="/privacy" className="text-sm font-semibold text-[#7c5c9e] underline">Privacy and safety</Link></div>
+    </div>
+  );
+}

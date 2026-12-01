@@ -1,0 +1,14 @@
+# Generated and vendor trees never contain committed source.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated build output, dependencies, coverage, and test artifacts"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''(^|/)coverage/''',
+  '''(^|/)test-results/''',
+  '''(^|/)playwright-report/''',
+  '''(^|/)\.data/'''
+]
