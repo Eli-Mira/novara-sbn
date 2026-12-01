@@ -1,100 +1,123 @@
-# Novara — Student Builder Network
+# Novara
 
-A student-builder network for finding collaborators, shipping small things, and proving individual contribution with evidence. Accounts are email-verified; institutional student status is not verified in the pilot (D21). This repository is the internal SBN application; Foundry's original backend/frontend remain frozen as migration references.
+Novara is a student builder network. Students find people to build with, ship small projects, and leave a record of who actually did what.
 
-**Pilot boundary:** single tenant, adults 18+, demo data only. No production accounts, billing, or real student data are created by this repository.
+This repository is the pilot release candidate. It is private, runs on demo data, and is not ready for real student data or production traffic. The old Foundry app lives outside this repository and stays frozen.
 
-## What is here
+## Why it exists
 
-- **Discover** public studios and open idea briefs; apply with a short note a person reads.
-- **Teams** accept or decline applications, create projects, tasks, comments, and cadence check-ins.
-- **Builds** attach a repo/demo, screenshots, documentation, and individual contribution evidence.
-- **Rubric scoring** is deterministic, itemized, versioned, and audited. Scores are private by default.
-- **Support and appeals** are human workflows. No score can suspend, remove, down-rank, or publicly shame a student.
-- **Portfolios** are unlisted by default, revocable, and shareable by link.
-- **GitHub evidence** is a separate read-only consent, capped at 10 supporting base points, never raw commit/LOC scoring.
+Most student projects stall between "we should build something" and "who is doing what". Novara makes that handoff concrete: a short brief, a team, tasks people can see, evidence of the work, and a portfolio that does not turn collaboration into a leaderboard.
+
+## What you can do
+
+- **Discover.** Browse public studios and open idea briefs. Apply with a short note that a person reads.
+- **Build a team.** Leads accept or decline applications, then create projects, tasks, comments, and weekly check-ins.
+- **Ship a build.** Attach a repo or demo, screenshots, documentation, and individual contribution evidence.
+- **See the score.** Rubric scoring is deterministic, itemized, versioned, and audited. Scores are private by default.
+- **Ask for help.** Support cases and score appeals are human workflows. No score can suspend, remove, down-rank, or publicly shame a student.
+- **Show the work.** Portfolios are unlisted by default, revocable, and shareable by link. GitHub evidence is a separate read-only consent, capped at 10 supporting base points, never raw commit or LOC scoring.
+
+## Status
+
+- Private pilot release candidate. Not deployed, not production-ready, and not authorized for real student data.
+- Accounts are email-verified with an 18+ attestation. School and major are self-declared. Novara does not verify student IDs or transcripts in the pilot.
+- Demo mode is for local use only. Never enable it in production.
+- Production remains blocked by external provisioning, an independent penetration test, manual accessibility checks, and a post-deployment verification run. The current list is in [`RELEASE_BLOCKERS.md`](RELEASE_BLOCKERS.md).
 
 ## Stack
 
-Next.js 16.4.6 (App Router), React 19.3.1, Tailwind CSS 4.3.5, shadcn-style components, Better Auth 1.7.29, Drizzle ORM 0.45.4, PostgreSQL 16, Vitest, Playwright, axe-core.
+Next.js 16.4.6 (App Router), React 19.3.1, Tailwind CSS 4.3.5, Better Auth 1.7.29, Drizzle ORM 0.45.4, PostgreSQL 16, Vitest, Playwright, and axe-core.
 
-## Local setup
+## Run it locally
 
-Prerequisites: Node 24.x, npm, Docker Desktop.
+You need Node 24.x, npm, and Docker Desktop.
 
 ```powershell
-cd "C:\path\to\Foundry\sbn"
-npm install
-docker run --name sbn-postgres -e POSTGRES_PASSWORD=sbn -e POSTGRES_DB=sbn -p 55432:5432 -d postgres:16-alpine
+git clone https://github.com/Eli-Mira/novara-sbn.git
+cd novara-sbn
+npm ci
+docker run --name novara-postgres -e POSTGRES_PASSWORD=sbn -e POSTGRES_DB=sbn -p 55432:5432 -d postgres:16-alpine
 Copy-Item .env.example .env.local
-# Edit .env.local: set BETTER_AUTH_SECRET and IP_HASH_SECRET to long random values.
+# Set BETTER_AUTH_SECRET and IP_HASH_SECRET to long random values.
 npm run db:migrate
 npm run db:seed
 npm run dev
 ```
 
-Open `http://localhost:3000`. On Windows use `localhost`, not `127.0.0.1`: Next dev's origin check returns 401 for the latter in this setup.
+Open `http://localhost:3000`.
 
-> The app scripts use webpack because the native Next SWC binding is broken on this Windows machine. On Linux/macOS, `next dev` without `--webpack` is fine.
+On macOS or Linux, use `cp .env.example .env.local` instead of `Copy-Item`. If the Docker container already exists, run `docker start novara-postgres`.
+
+On Windows, the app scripts use webpack because the native Next SWC binding is broken in this setup. On Linux and macOS, `next dev` works without the extra flag.
 
 ### Demo accounts
 
-Password for all seeded accounts: `novara2026`.
+The seeded password is `novara2026`.
 
 | Email | Role |
 |---|---|
-| admin@novara.dev | Product owner (Mira) |
-| lina@novara.dev | Student, StudyBuddy lead |
-| omar@novara.dev | Student, StudyBuddy member |
-| youssef@novara.dev | Student, Orbit Handoff lead |
-| nour@novara.dev | Student, support capability |
-| salma@novara.dev | Mentor, moderation capability |
-| karim@novara.dev, tarek@novara.dev | Students |
+| `admin@novara.dev` | Product owner |
+| `lina@novara.dev` | Student, StudyBuddy lead |
+| `omar@novara.dev` | Student, StudyBuddy member |
+| `youssef@novara.dev` | Student, Orbit Handoff lead |
+| `nour@novara.dev` | Student, support capability |
+| `salma@novara.dev` | Mentor, moderation capability |
+| `karim@novara.dev`, `tarek@novara.dev` | Students |
 
-The local mail outbox is at `/dev/mail` when `NEXT_PUBLIC_DEMO_MODE=true` and `NODE_ENV !== "production"`.
+The local mail outbox is at `/dev/mail` when `NEXT_PUBLIC_DEMO_MODE=true` and `NODE_ENV` is not `production`.
 
 ## Commands
 
-```powershell
-npm run dev              # next dev --webpack
-npm run build            # next build --webpack
-npm start                # serve the production build
-npm run typecheck        # tsc --noEmit
-npm run lint             # eslint .
-npm test                 # Vitest unit + integration
-npm run e2e              # Playwright: Chromium desktop + 360px touch, Firefox, WebKit
-npm run db:generate      # Drizzle migration from schema
-npm run db:migrate       # apply migrations
-npm run db:seed          # local demo seed; refuses non-local DBs
-npm run retention:scan   # read-only 24-month scan, 30 days before the deadline
-npm run retention:warn   # sends/records 30-day warnings; requires explicit apply
-npm run release:check    # validates production env; run with production variables
-npm run load:smoke       # 200 requests/path at concurrency 20; not a capacity test
-```
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the app with webpack |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run typecheck` | Run `tsc --noEmit` |
+| `npm run lint` | Run ESLint |
+| `npm test` | Vitest unit and integration tests |
+| `npm run e2e` | Playwright: Chromium desktop, 360px touch, Firefox, and WebKit |
+| `npm run db:generate` | Generate a Drizzle migration from the schema |
+| `npm run db:migrate` | Apply migrations |
+| `npm run db:seed` | Seed the local demo database; refuses non-local databases |
+| `npm run retention:scan` | Read-only retention scan; reports accounts 30 days before the deadline |
+| `npm run retention:warn` | Send and record 30-day warnings; requires explicit apply |
+| `npm run release:check` | Validate production environment variables |
+| `npm run load:smoke` | 200 requests per path at concurrency 20; not a capacity test |
 
-Integration tests require the local Postgres container and seeded data. The seed truncates public tables, so never point it at a real database.
+Integration tests need the local Postgres container and seeded data. The seed truncates public tables, so never point it at a real database.
+
+## How it fits together
+
+- The app uses Next.js App Router with server components, route handlers, and server actions.
+- Postgres is the source of truth. Drizzle owns the schema and migrations.
+- Better Auth handles email/password sessions, verification, email changes, and optional GitHub linking.
+- Background work uses Postgres row locks with `FOR UPDATE SKIP LOCKED` and `after()` so requests do not wait on email or storage jobs.
+- Uploads go to `.data/uploads` locally or a private R2 bucket in production. Email goes to a local outbox or Resend.
 
 ## Documentation
 
-- `DECISIONS.md` — D1–D23, the safe defaults and accepted-risk decisions chosen for the pilot.
-- `RELEASE.md` — deployment, backup/restore, rollback, retention/deletion runbook, release evidence.
-- `RELEASE_BLOCKERS.md` — the ten release blockers, status, evidence, owner, and next action.
-- `HUMAN_SIGNOFF.md` — staging authorization, pentest scope, screen-reader script, real-device checks, and external prerequisites.
-- `.github/workflows/ci.yml` — typecheck, lint, tests, build, secret/dependency scans, and browser jobs.
-- `../docs/SBN_SLICE_0.md` — original capability map, permission matrix, ERD, threat model, rubric.
-- `/transparency` — the live rubric and scoring explanation, generated from code.
+| Document | What it covers |
+|---|---|
+| [`DECISIONS.md`](DECISIONS.md) | D1–D23: the defaults and accepted risks behind the pilot |
+| [`RELEASE.md`](RELEASE.md) | Deployment, backup and restore, rollback, retention, deletion, and release evidence |
+| [`RELEASE_BLOCKERS.md`](RELEASE_BLOCKERS.md) | The ten release blockers with status, evidence, owner, and next action |
+| [`HUMAN_SIGNOFF.md`](HUMAN_SIGNOFF.md) | Staging authorization, pentest scope, screen-reader script, real-device checks, and external prerequisites |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Typecheck, lint, tests, build, secret and dependency scans, and browser jobs |
 
-## Privacy and safety promises
+The public scoring explanation is rendered from code at `/transparency`.
 
-- Scores are private by default. Teammates see aggregate contribution only after opting in.
-- A student can export or request deletion from settings. Deletion is a human-reviewed runbook, never a status button or an automatic job.
+## Privacy and safety
+
+- Scores stay private by default. Teammates see aggregate contribution only after opting in.
+- A student can export their data or request deletion from settings. Deletion is a human-reviewed runbook, never a status button or an automatic job.
 - GitHub login and repository evidence are separate consents.
-- Inactivity produces a warning, then a human review. Nothing is deleted by a cron job.
-- The pilot is for adults 18+ and uses demo data. Do not enable demo mode in production.
+- Inactivity produces a warning, then a human review. No cron job deletes an account.
+- The pilot is for adults 18+ and uses demo data.
 
 ## Troubleshooting
 
-- **Port 55432 busy:** stop the existing `sbn-postgres` container or change `DATABASE_URL` and the Docker port together.
-- **Sign-in returns 401:** use `http://localhost:3000`.
-- **Typecheck sees missing `.next/dev/types`:** stop the dev server and remove `.next`, then rerun. A production build and a running dev server share that directory.
-- **Playwright browser missing:** `npx playwright install chromium firefox webkit`.
+- **Port 55432 is busy.** Stop the existing Postgres container or change `DATABASE_URL` and the Docker port together.
+- **Sign-in returns 401.** Use `http://localhost:3000`, not `127.0.0.1`.
+- **Typecheck cannot find `.next/dev/types`.** Stop the dev server, remove `.next`, and run the check again. A production build and a running dev server share that directory.
+- **Playwright cannot find a browser.** Run `npx playwright install chromium firefox webkit`.
