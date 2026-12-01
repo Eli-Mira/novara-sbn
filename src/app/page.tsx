@@ -13,7 +13,7 @@ export default async function HomePage() {
           <div className="fade-up">
             <p className="eyebrow mb-4">For student builders, 18+</p>
             <h1 className="max-w-[16ch] text-[2.6rem] font-bold leading-[1.02] tracking-[-0.035em] md:text-[4.1rem]">
-              Find your people.<br />Ship something <span className="relative inline-block text-[#7c5c9e]">real<svg aria-hidden="true" viewBox="0 0 160 18" className="absolute -bottom-2 left-0 h-3 w-full text-[#ffb38f]" preserveAspectRatio="none"><path d="M2 13C40 3 95 2 158 9" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" /></svg></span>.
+              Find your people.<br />{" "}Ship something <span className="relative inline-block text-[#7c5c9e]">real<svg aria-hidden="true" viewBox="0 0 160 18" className="absolute -bottom-2 left-0 h-3 w-full text-[#ffb38f]" preserveAspectRatio="none"><path d="M2 13C40 3 95 2 158 9" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" /></svg></span>.
             </h1>
             <p className="mt-7 max-w-[52ch] text-lg leading-relaxed text-[#645a6d]">
               Novara is a network for students who make things. Join a small studio, form a team, and build a real project — with evidence of what <em>you</em> actually did, not a leaderboard of who posted most.

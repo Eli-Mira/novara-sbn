@@ -76,8 +76,10 @@ Integration tests require the local Postgres container and seeded data. The seed
 
 ## Documentation
 
-- `DECISIONS.md` — D1–D22, the safe defaults chosen for the pilot.
+- `DECISIONS.md` — D1–D23, the safe defaults and accepted-risk decisions chosen for the pilot.
 - `RELEASE.md` — deployment, backup/restore, rollback, retention/deletion runbook, release evidence.
+- `RELEASE_BLOCKERS.md` — the ten release blockers, status, evidence, owner, and next action.
+- `HUMAN_SIGNOFF.md` — staging authorization, pentest scope, screen-reader script, real-device checks, and external prerequisites.
 - `.github/workflows/ci.yml` — typecheck, lint, tests, build, secret/dependency scans, and browser jobs.
 - `../docs/SBN_SLICE_0.md` — original capability map, permission matrix, ERD, threat model, rubric.
 - `/transparency` — the live rubric and scoring explanation, generated from code.
