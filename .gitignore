@@ -1,0 +1,14 @@
+node_modules
+.next
+.env*
+!.env.example
+*.tsbuildinfo
+playwright-report
+test-results
+.sbn-uploads
+.data
+coverage
+*.dump
+*.log
+.DS_Store
+Thumbs.db

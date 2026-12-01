@@ -1,0 +1,11 @@
+# Accepted tooling-only advisory. See RELEASE.md and DECISIONS.md D23.
+# The legacy esbuild copy is nested under drizzle-kit's @esbuild-kit loader;
+# it is not imported by the Next.js runtime. Review by 2027-01-31.
+[[PackageOverrides]]
+name = "esbuild"
+version = "0.18.20"
+ecosystem = "npm"
+group = "dev"
+vulnerability.ignore = true
+effectiveUntil = 2027-01-31
+reason = "Dev-only legacy esbuild nested under @esbuild-kit/core-utils (drizzle-kit). Not imported by the Next.js runtime; no safe pinned upgrade. Product-owner risk acceptance; review by 2027-01-31."
